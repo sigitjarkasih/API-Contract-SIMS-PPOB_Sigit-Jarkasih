@@ -5,55 +5,30 @@ exports.getProductsPrepaid = async (req, res) => {
 
     const { category } = req.query
 
-    // =========================
-    // BASE QUERY
-    // =========================
     let query = `
       SELECT
+        id,
         product_name,
-        product_code,
+        product_sku,
         product_category,
-        icon_url,
-        product_buyer_price
+        product_buyer_price,
+        icon_url
       FROM productsprepaid
+      WHERE is_status = 1
     `
 
-    let params = []
+    const values = []
 
-    // =========================
     // FILTER CATEGORY
-    // =========================
     if (category) {
-
-      // cek apakah category ada di DB
-      const checkCategory = await db.query(
-        `
-        SELECT DISTINCT product_category
-        FROM productsprepaid
-        WHERE product_category = $1
-        `,
-        [category]
-      )
-      // category tidak di temukan di DB
-      if (checkCategory.rows.length === 0) {
-        return res.status(404).json({
-          status: 102,
-          message: 'Category tidak ditemukan',
-          data: null
-        })
-      }
-
-      query += ` WHERE product_category = $1`
-      params.push(category)
+      query += ` AND product_category = $1`
+      values.push(category)
     }
 
-    query += ` ORDER BY product_name ASC`
+    query += ` ORDER BY id ASC`
 
-    const result = await db.query(query, params)
+    const result = await db.query(query, values)
 
-    // =========================
-    // SUCCESS
-    // =========================
     return res.status(200).json({
       status: 0,
       message: 'Sukses',
@@ -61,11 +36,13 @@ exports.getProductsPrepaid = async (req, res) => {
     })
 
   } catch (err) {
+
     console.error('GET PRODUCT ERROR:', err)
 
     return res.status(500).json({
       status: 500,
-      message: 'Internal server error'
+      message: 'Internal server error',
+      data: null
     })
   }
 }

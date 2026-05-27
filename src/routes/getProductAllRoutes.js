@@ -37,7 +37,8 @@ const { verifyToken } = require('../middlewares/authMiddleware')
  *         required: false
  *         schema:
  *           type: string
- *         description: Filter produk berdasarkan kategori (pulsa, emoney, data, bicara, topup, dll)
+ *           default: pulsa
+ *         description: Filter produk berdasarkan kategori (pulsa, voucher_game, emoney, data, bicara, topup, dll)
  *
  *     responses:
  *       200:
