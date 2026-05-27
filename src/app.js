@@ -3,6 +3,7 @@ require('dotenv').config()
 const express = require('express')
 const fs = require('fs')
 const path = require('path')
+const cors = require('cors')
 
 const app = express()
 
@@ -66,7 +67,13 @@ if (!fs.existsSync(uploadPath)) {
 // =========================
 // MIDDLEWARE
 // =========================
+app.use(cors())
+
 app.use(express.json())
+
+app.use(express.urlencoded({
+  extended: true
+}))
 
 // =========================
 // STATIC FILE
@@ -94,15 +101,18 @@ app.use(
 // =========================
 // API ROUTES
 // =========================
-// User
+
+// USER
 app.use('/api', authRegisterRoutes)
 app.use('/api', authLoginRoutes)
 app.use('/api', profileRoutes)
 app.use('/api', profileEditRoutes)
 app.use('/api', profileImageEditRoutes)
-// Produk
+
+// PRODUK
 app.use('/api', getProductAllRoutes)
-// Transaction
+
+// TRANSACTION
 app.use('/api', getBalanceRoutes)
 app.use('/api', topupBalanceRoutes)
 app.use('/api', transactionRoutes)
@@ -121,6 +131,17 @@ app.get('/', (req, res) => {
 })
 
 // =========================
+// HEALTH CHECK
+// =========================
+app.get('/health', (req, res) => {
+
+  return res.status(200).json({
+    status: 'OK'
+  })
+
+})
+
+// =========================
 // 404 HANDLER
 // =========================
 app.use((req, res) => {
@@ -133,12 +154,26 @@ app.use((req, res) => {
 })
 
 // =========================
+// ERROR HANDLER
+// =========================
+app.use((err, req, res, next) => {
+
+  console.error(err)
+
+  return res.status(500).json({
+    status: 500,
+    message: 'Internal server error'
+  })
+
+})
+
+// =========================
 // SERVER
 // =========================
 const PORT =
   process.env.PORT || 3000
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
 
   console.log(
     `Server running on ${PORT}`

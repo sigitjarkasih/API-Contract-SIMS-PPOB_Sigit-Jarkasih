@@ -1,6 +1,14 @@
 const swaggerJsdoc = require('swagger-jsdoc')
 const swaggerUi = require('swagger-ui-express')
 
+// =========================
+// AMBIL BASE URL DARI .ENV
+// =========================
+const BASE_URL = process.env.BASE_URL
+
+// =========================
+// SWAGGER CONFIG
+// =========================
 const options = {
   definition: {
     openapi: '3.0.0',
@@ -11,14 +19,18 @@ const options = {
       description: 'Documentation for Take Home Test API'
     },
 
+    // =========================
+    // SERVER URL
+    // =========================
     servers: [
       {
-        url: 'http://localhost:3000/api'
+        url: BASE_URL,
+        description: 'API Server'
       }
     ],
 
     // =========================
-    // AUTH JWT CONFIG (FIX UTAMA)
+    // JWT AUTH
     // =========================
     components: {
       securitySchemes: {
@@ -31,7 +43,7 @@ const options = {
     },
 
     // =========================
-    // Bearer
+    // GLOBAL SECURITY
     // =========================
     security: [
       {
@@ -54,10 +66,12 @@ const options = {
     './src/routes/topupBalanceRoutes.js',
     './src/routes/transactionRoutes.js',
     './src/routes/historyRoutes.js'
-
   ]
 }
 
+// =========================
+// GENERATE SWAGGER
+// =========================
 const swaggerSpec = swaggerJsdoc(options)
 
 module.exports = {
