@@ -1,14 +1,8 @@
 const swaggerJsdoc = require('swagger-jsdoc')
 const swaggerUi = require('swagger-ui-express')
 
-// =========================
-// AMBIL BASE URL DARI .ENV
-// =========================
 const BASE_URL = process.env.BASE_URL
 
-// =========================
-// SWAGGER CONFIG
-// =========================
 const options = {
   definition: {
     openapi: '3.0.0',
@@ -19,9 +13,11 @@ const options = {
       description: 'Documentation for Take Home Test API'
     },
 
-    // =========================
-    // SERVER URL
-    // =========================
+    // ========================================================
+    // TAMBAHKAN BAGIAN INI (MEMAKSA PROTOKOL HTTPS DI BROWSER)
+    // ========================================================
+    schemes: ['https', 'http'],
+
     servers: [
       {
         url: BASE_URL,
@@ -29,9 +25,6 @@ const options = {
       }
     ],
 
-    // =========================
-    // JWT AUTH
-    // =========================
     components: {
       securitySchemes: {
         bearerAuth: {
@@ -42,9 +35,6 @@ const options = {
       }
     },
 
-    // =========================
-    // GLOBAL SECURITY
-    // =========================
     security: [
       {
         bearerAuth: []
@@ -52,9 +42,6 @@ const options = {
     ]
   },
 
-  // =========================
-  // SWAGGER ROUTES
-  // =========================
   apis: [
     './src/routes/authRegisterRoutes.js',
     './src/routes/authLoginRoutes.js',
@@ -69,9 +56,6 @@ const options = {
   ]
 }
 
-// =========================
-// GENERATE SWAGGER
-// =========================
 const swaggerSpec = swaggerJsdoc(options)
 
 module.exports = {
